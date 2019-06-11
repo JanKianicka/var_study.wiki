@@ -44,29 +44,32 @@ If the slave machine is intended to run tests of interactive applications the in
         make install
         ```
 
-* sikulix
-  * mkdir /apps/bin/sikulix
-  * cd sikulix
-  * wget https://launchpad.net/sikuli/sikulix/1.1.1/+download/sikulixsetup-1.1.1.jar
-  * export LD_LIBRARY_PATH=/apps/bin/opencv/install/lib/
-  * /apps/bin/jdk1.8.x_xxx/bin/java -jar sikulixsetup-1.1.1.jar
+* sikulix - as **cats** execute:
+    * ``mkdir /apps/bin/sikulix``
+  
+        ```
+        cd sikulix
+        wget https://launchpad.net/sikuli/sikulix/1.1.1/+download/sikulixsetup-1.1.1.jar
+        export LD_LIBRARY_PATH=/apps/bin/opencv/install/lib/
+        /apps/bin/jdk1.8.x_xxx/bin/java -jar sikulixsetup-1.1.1.jar
+        ```
 
-* vncserver
-  * The vncserver has to be started manually once to create a password configuration file on every VM where interactive applications shall be tested. This can be done by typing _vncserver_ in a shell and specifying the password to use. To see if it works, connect with _vncviewer_ to the appropriate display number (see log output, usually :1). After that stop the vncserver again by typing _vncserver -kill :1_  
-  * Review the vnc startup file. In this file the used window manager has to be started and the display resolution can be specified. The file is located in the folder _~/.vnc_ and has the name _xstartup_. It might look like this:
+* vncserver - as **cats** execute:
+    * The vncserver has to be started manually once to create a password configuration file on every VM where interactive applications shall be tested. This can be done by typing _vncserver_ in a shell and specifying the password to use. To see if it works, connect with _vncviewer_ to the appropriate display number (see log output, usually :1). After that stop the vncserver again by typing _vncserver -kill :1_  
+    * Review the vnc startup file. In this file the used window manager has to be started and the display resolution can be specified. The file is located in the folder _~/.vnc_ and has the name _xstartup_. It might look like this:
 
-```
-#!/bin/sh
-[ -r /etc/sysconfig/i18n ] && . /etc/sysconfig/i18n
-export LANG
-export SYSFONT
-vncconfig -nowin &
-unset SESSION_MANAGER
-unset DBUS_SESSION_BUS_ADDRESS
-xsetroot -solid grey
-metacity -d ${DISPLAY}.0 &
-xrandr -d ${DISPLAY}.0 -s 1920x1200
-```
+        ```
+        #!/bin/sh
+        [ -r /etc/sysconfig/i18n ] && . /etc/sysconfig/i18n
+        export LANG
+        export SYSFONT
+        vncconfig -nowin &
+        unset SESSION_MANAGER
+        unset DBUS_SESSION_BUS_ADDRESS
+        xsetroot -solid grey
+        metacity -d ${DISPLAY}.0 &
+        xrandr -d ${DISPLAY}.0 -s 1920x1200
+        ```
 
 ## Jenkins Setup
 
