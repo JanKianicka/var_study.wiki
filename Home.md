@@ -18,3 +18,5 @@ Local installation is done by the following procedure:
   ``/apps/bin``
   
 * execute script ``centos/install-java.sh`` which install local JDK and creates necessary symbolic link
+
+* modify `CATS_JAVA_HOME` accordingly
