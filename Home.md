@@ -140,6 +140,7 @@ The second step above can be repeated for multiple nodes.
 ## Access configurations
 In order to run currently implemented black-box tests it is necessary to have the following access items available.
 For the user `cats` add to `~/.ssh/known_hosts` entries for:
+
 * localhost - `cats-workerXX,<IP> ssh-rsa ...`
 * github - `github.com,<IP> ssh-rsa ...`
 * CTBTO internal git server - `git.ctbto.org,<IP> ssh-rsa ...`
