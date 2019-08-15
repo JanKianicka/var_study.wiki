@@ -1,54 +1,145 @@
-## Blackbox Master Machine Setup
+To configure a slave machine for running CATS, perform the following.
 
-Currently, no setup is needed on the master machine.
+## Software Installation
 
-## Key Exchange
+* As the user **cats** (which must have read access to github - you may need to configure ssh keys as described in https://help.github.com/articles/generating-ssh-keys), clone ``cats`` repository:
 
-The public key `~cats/.ssh/id_rsa.pub` from the slave (where the test is run) must be copied to the master's `~cats/.ssh/authorized_keys` to allow for password-less copy from master to slave.
+    ```
+    git clone git@github.com:ctbtosa/cats.git
+    ```
 
-## Blackbox Slave Machine Setup
+* As the user **cats**, run the install scripts (if there are errors, try re-running the script - it can run multiple times without repeating successful steps):
+    * install ``git lfs`` into local git installation
+    
+        ```
+        pushd cats/git-lfs
+        ./install-git-lfs.sh
+        popd
+        ```
+    
+    * setup local python virtual environment and install Robot Framework
 
-On the slave (if this is the same machine as master then the git repository is already cloned and that line should be skipped) verify environment for slave machine set up.
-As user **cats** execute:
+        ```
+        pushd cats/blackbox
+        ./install-robot-slave.sh
+        popd
+        ```
+    
+    * install Coverage into local python virtual environment
+
+        ```
+        pushd cats/coverage
+        ./install-gcovr.sh
+        popd
+        ```
+    
+    * verify local python installation
+    
+        ```
+        which python
+        /apps/bin/python/bin/python
+        python
+        >>> import gcovr
+        >>> import robot
+        >>> import argparse
+        >>> import RoboTest
+        ```
+
+### Setup For Testing Interactive Applications 
+
+If the slave machine is intended to run tests of interactive applications the installation of the following software is needed. This is not automated via scripts yet.
+
+* operational system dependencies - as **root** execute:
+  
+    ```
+    yum install epel-release wmctrl xdotool tesseract-devel tigervnc-server metacity
+    ```
+  
+* opencv, sikulix and xvnc server are installed by the script - as **cats** execute:
+
+    ```
+    pushd cats/interactive
+    ./install-interactive-depends.sh
+    popd
+    ```
+
+## Jenkins Setup
+
+Slave machines can run tests under the control of the master Jenkins installation.  When a new machine (or VM) is made available, Jenkins must be configured to use it.  This process is described below.
+
+Set up password-less SSH access:
+
+* Ensure you have already created the SSH keys on the Master (for the GitHub access) and that the key is password-less
+
+* From the master, copy (or append) the content of ``~cats/.ssh/id_rsa.pub`` to the slave machine's ``~cats/.ssh/authorized_keys``, this will allow password-less access from the cats account on the master to the cats account on the slave
+
+* Ensure that the `authorized_keys` file is read and write-able only by the cats account.
+
+* Test SSH by connecting from the master to the slave.  This should work without entering a password.
+
+* If there are still problems with password-less access after the previous step, try those tricks 
+(from http://www.linuxproblem.org/art_9.html)
+    * Put the public key in .ssh/authorized_keys2
+    * Change the permissions of .ssh to 700
+    * Change the permissions of .ssh/authorized_keys2 to 640
+
+Inside Jenkins (Manage Jenkins):
+
+* If testing interactive applications is desired, install the Xvnc plugin (Manage Plugins)
+* Add the remote machine as a node (for each node).  Select "Manage Nodes"
+
+    * Select "New Node", enter the name (eg., `slave1`), and select "dumb slave" (and press OK)
+
+    * For \# of executors: same as the number of cores/CPUs in machine
+
+    * For "Remote root directory", enter ``/tst/software/cats/data/jenkins`` replacing `/tst/software/cats/data/jenkins` with your `${CATS_DATA_JENKINS}`
+
+    * For labels, enter appropriate labels (used to tie jobs to machines).  For now, we would recommend one or more of `triggered` and `continuous`, depending on how the slave will be used.
+
+    * For "Launch method", select "Launch slave agents on Unix machines via SSH"
+
+        * For "Host", enter the slave address (eg, ``192.168.56.51`` in a [[VirtualBox Setup]] or ``dlv022.idc.ctbto.org`` at the CTBTO)
+
+        * For "Credentials", only if the dropdown is empty (i.e., not saying *cats*), then click Add, and select "Jenkins", and then:
+
+            * Select "Kind" of "SSH Username with private key"
+
+            * Select "Private Key" of "From the Jenkins master ~/.ssh"
+
+            * and Add
+
+        * If your default version of Java is not 1.7 or higher (check by typing `java -version` in a shell on the slave), then you need to set the path to Java in the "Advanced" settings, so press "Advanced":
+
+            * In "JavaPath" enter the same value as used for `CATS_JAVA_HOME` plus `/bin/java`
+
+        * and Save
+
+The remote node should now start.  Selecting the node (from "Manage Nodes") and displaying the log should show something like below. It should indicate that Java 1.7 or higher was used when launching the slave client.
 
 ```
-    source ~/.catsrc
-    git lfs env
-    # git lfs must be available
+[09/13/16 15:08:22] [SSH] Opening SSH connection to 192.168.56.51:22.
+[09/13/16 15:08:23] [SSH] Authentication successful.
+[09/13/16 15:08:23] [SSH] The remote users environment is:
+[...]
+[09/13/16 15:08:23] [SSH] Checking java version of java
+[09/13/16 15:08:23] [SSH] java -version returned 1.7.0_111.
+[09/13/16 15:08:23] [SSH] Starting sftp client.
+[09/13/16 15:08:23] [SSH] Copying latest slave.jar...
+[09/13/16 15:08:23] [SSH] Copied 526,844 bytes.
+Expanded the channel window size to 4MB
+[09/13/16 15:08:23] [SSH] Starting slave process: cd "/cats/data/jenkins" && java  -jar slave.jar
+<===[JENKINS REMOTING CAPACITY]===>channel started
+Slave.jar version: 2.59
+This is a Unix slave
+Evacuated stdout
+Slave successfully connected and online
 ```
 
-Symbolic link **/var/tmp/cats -> /apps** with write permissions must exists in order to install Oracle.
+The second step above can be repeated for multiple nodes.
 
-```
-    cd
-    git clone git@github.com:ctbtosa/cats.git   # if necessary
-    cd cats/blackbox
-    ln -s ${CATS_HOME} /var/tmp/cats            # if necessary
-    ./setup-slave.sh
-```
-
-The above, amongst other things, installs an Oracle XE instance. Now reboot the slave because Oracle can get into a confused state after completing the above setup instructions. Before rebooting, it is advisable to ensure that Oracle is started automatically on bootup of the slave. One convenient way to do so is to add a crontab entry for user **cats**. This can be done with the `crontab -e` command. Add the following line:
-
-    @reboot <value of $CATS_ETC_INITD>/oracle start
-
-This has been done on all slaves currently running at the IDC in preference to using the `/apps/etc/init.d` mechanism since it does not require admin intervention to re-configure.
-
-## Administering Oracle
-
-The default configuration of Oracle should suffice to access the local Oracle XE instance. If you wish to configure access to other Oracle instances, the scripts in `$ORACLE_HOME/network/admin` will need adjustment. Note that `$ORACLE_HOME` is set by sourcing the `.catsrc` configuration script.
-
-For example, to configure a slave VM to gain access to the IDC databases:
-
-* Add content of devlan `tnsnames.ora` to `tnsnames.ora`.
-
-    - In `/cots/oracle` it is managed by the DBAs, so it might get out-of-date.
-
-* Add `sqlnet.ora` file from devlan.
-
-    - Comment out the `NAMES.DEFAULT_DOMAIN` line with a '#'.
-
-    - Modify to set SQLNET.WALLET_OVERRIDE = FALSE **unless** wallets from `~cats/.oracle` are going to be used.
-
-* Add `ldap.ora` file from devlan.
-
-The post-install `$ORACLE_HOME/network/admin` configuration is backed up to a tarball located in `$CATS_ORACLE_BACKUP`, so it is easy to revert to a functional state. The `$CATS_ORACLE_BACKUP` directory contains further tarballs that comprise a cold-backup of the initial Oracle state. These further tarballs are used to return Oracle to its initial state before the [Load Schema script](https://github.com/ctbtosa/cats/blob/master/oracle/load-schema.sh) loads a schema.
+## Access configurations
+In order to run currently implemented black-box tests it is necessary to have the following access items available.
+For the user `cats` add to `~/.ssh/known_hosts` entries for:
+* localhost - `cats-workerXX,<IP> ssh-rsa ...`
+* github - `github.com,<IP> ssh-rsa ...`
+* CTBTO internal git server - `git.ctbto.org,<IP> ssh-rsa ...`
