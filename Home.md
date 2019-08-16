@@ -1,9 +1,7 @@
-## Configuration
-The  Valgrind tests can be switched on for all DFX Blackbox tests using the environmental variable RUN_VALGRIND_TESTS. This will execute the DFX binary via Valgrind. Due to the very long run time compared to calling an application without Valgrind a new reduced time interval has been defined which is 15 minutes duration instead of 60 minutes for the standard quick Blackbox tests. There is no distinction between quick and extended Blackbox tests using Valgrind, this means the variable RUN_EXTENDED_TESTS has no effect for the DFX Blackbox tests if RUN_VALGRIND_TESTS is set to 1. The time interval can be changed using the environmental variables according to the table below. 
-It is also possible to specify command line parameters for Valgrind by setting the environmental variable VALGRIND_PARAMETERS. For details see the table below. Since there are many memory related issues in the code of the local Oracle database, there are two suppression files present in the dfx repository that are added to the Valgrind parameters by default. These two files suppress errors in the Valgrind output that are known or cannot be fixed because they are in code not maintained by the CTBTO, as it is the case for the Oracle database.  
+  Right     Left     Center     Default
+-------     ------ ----------   -------
+     12     12        12            12
+    123     123       123          123
+      1     1          1             1
 
- environment variable                             purpose                                                              
- ------------------------------------------------ ----------------------------------------------------------------------
- RUN_VALGRIND_TESTS                               If set, the DFX applications are called using Valgrind in the CATS.<br>Blackbox tests and a reduced time interval is used.
- CATS_BLACKBOX_PIPELINE_STARTTIME_VALGRIND_QUICK  start of the reduced time interval for Valgrind CATS tests,defined in .catsrc
- CATS_BLACKBOX_PIPELINE_STARTTIME_VALGRIND_QUICK  end of the reduced time interval for Valgrind CATS tests, defined in .catsrc
+Table:  Demonstration of simple table syntax.
