@@ -19,8 +19,42 @@ It is also possible to specify command line parameters for Valgrind by setting t
 | CATS_BLACKBOX_PIPELINE_STARTTIME_VALGRIND_QUICK | end of the reduced time interval for Valgrind CATS tests,<br>defined in .catsrc|
 | VALGRIND_PARAMETERS                             | specifies parameters for Valgrind, if empty default parameters<br>are used. The following parameters are added anyway and must not<br>be present in the variable: <br> \--suppressions=\${WORKSPACE}/dfx/valgrind/DFX.supp <br> \--suppressions=\${WORKSPACE}/dfx/valgrind/system.supp <br> \--log-file=valgrind_logname-valgrind-result.txt|
 
+| Tables        | Are           | Cool  |
+| ------------- |:-------------:| -----:|
+| col 3 is      | right-aligned | $1600 |
+| col 2 is      | centered      |   $12 |
+| zebra stripes | are neat      |    $1 |
+
+Markdown | Less | Pretty
+--- | --- | ---
+*Still* | `renders` | **nicely**
+1 | 2 | 3
+
 ## Testing
 The Blackbox tests can be run as usual (using the generic-build-and-test-launcher.sh). If the environmental variable RUN_VALGRIND_TESTS is set, the Valgrind tests are executed instead of the normal Blackbox tests (only for DFX). 
 The Valgrind results are written to logfiles located in the log directories for the present DFX blackbox tests. After executing a DFX test, these files are grepped for the Valgrind error summary and using the Robot framework it is checked if the number of errors has increased compared to the target results. For that an additional function is implemented in RoboTest.py (Grep File and Compare to Limit).
 ## Known Issues
-The default Valgrind installation on CentOs 6.10 fails if it is executed in a VM. This can be solved by downloading, compiling and installing a more recent version (3.15.0 was tested successfully). 
+The default Valgrind installation on CentOs 6.10 fails if it is executed in a VM. This can be solved by downloading, compiling and installing a more recent version (3.15.0 was tested successfully).
+
+| Right   |  Left  |   Center  |   Default |
+-------     ------ ----------   -------
+     12     12        12            12
+    123     123       123          123
+      1     1          1             1 
+            
+# Another table example
++---------------+---------------+--------------------+
+| Fruit         | Price         | Advantages         |
++===============+===============+====================+
+| Bananas       | $1.34         | - built-in wrapper |
+|               |               | - bright color     |
++---------------+---------------+--------------------+
+| Oranges       | $2.10         | - cures scurvy     |
+|               |               | - tasty            |
++---------------+---------------+--------------------+
+
+# One more table
+| One | Two   |
+|-----+-------|
+| my  | table |
+| is  | nice  |
